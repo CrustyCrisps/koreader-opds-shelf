@@ -11,7 +11,7 @@ local WidgetContainer = require("ui/widget/container/widgetcontainer")
 local Notification = require("ui/widget/notification")
 local _ = require("gettext")
 
-local LOG = "/mnt/us/calibre-shelf.log"
+local LOG = "/mnt/us/opds-shelf.log"
 
 local function log(msg)
     local fh = io.open(LOG, "a")
@@ -35,7 +35,7 @@ local ACTIONS = {
 }
 
 local CalibreSearch = WidgetContainer:extend{
-    name = "calibreshelf",
+    name = "opdsshelf",
     is_doc_only = false,
 }
 
@@ -96,7 +96,7 @@ function CalibreSearch:openShelf()
     end)
     if not ok then
         log("shelf ERROR: " .. tostring(err))
-        UIManager:show(Notification:new{ text = _("Could not open Get books, see calibre-shelf.log") })
+        UIManager:show(Notification:new{ text = _("Could not open Get books, see opds-shelf.log") })
     end
 end
 
@@ -220,7 +220,7 @@ function CalibreSearch:open(path)
     end)
     if not ok then
         log("ERROR: " .. tostring(err))
-        UIManager:show(Notification:new{ text = _("Could not open the catalogue, see calibre-shelf.log") })
+        UIManager:show(Notification:new{ text = _("Could not open the catalogue, see opds-shelf.log") })
     end
 end
 

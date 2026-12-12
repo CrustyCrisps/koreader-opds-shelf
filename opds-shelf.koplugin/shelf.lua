@@ -35,7 +35,7 @@ local socketutil = require("socketutil")
 local md5 = require("ffi/sha2").md5
 local _ = require("gettext")
 
-local LOG = "/mnt/us/calibre-shelf.log"
+local LOG = "/mnt/us/opds-shelf.log"
 local BOOKS = "/mnt/us/books"
 local CACHE = DataStorage:getDataDir() .. "/cache/getbooks"
 local COVER_DIR = CACHE .. "/covers"

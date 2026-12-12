@@ -1,6 +1,7 @@
-# Calibre Shelf for KOReader
+# OPDS Shelf for KOReader
 
-A cover shelf for your Calibre-Web library, inside KOReader, on a Kindle.
+An OPDS cover shelf for KOReader on a Kindle: your Calibre-Web library as rows of
+covers instead of a list.
 
 KOReader's OPDS browser is a list. This replaces it with something that looks
 like a bookshop: rows of covers, labelled shelves, a search bar, and a detail
@@ -101,14 +102,14 @@ means the device must be jailbroken. None of this is Amazon-approved.
    storage so that `/mnt/us/koreader/` exists on the device. The
    [KOReader Kindle guide](https://github.com/koreader/koreader/wiki/Installation-on-Kindle-devices)
    covers the details.
-4. **Copy the plugin** in at `koreader/plugins/calibre-shelf.koplugin/`, with
+4. **Copy the plugin** in at `koreader/plugins/opds-shelf.koplugin/`, with
    `main.lua` and `shelf.lua` directly inside it. Over USB that is the
    `koreader` folder you see when you plug the Kindle in; over SSH it is
    `/mnt/us/koreader/plugins/`.
 5. **Restart KOReader.** Not just close the book: exit and start it again from
    KUAL. Plugins are only scanned at startup.
-6. **Bind an action.** Either *Tools > Dispatcher > Calibre Shelf* and bind
-   "Get books" to a gesture or the menu, or, if SimpleUI is installed, put the
+6. **Bind an action.** Either *Tools > Dispatcher* and bind the **Get books**
+   action to a gesture or the menu, or, if SimpleUI is installed, put the
    "Get books" Quick Action on a home screen or Custom Screen.
 
 If nothing appears in the Dispatcher, the plugin folder layout is wrong. It is
