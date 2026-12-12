@@ -130,7 +130,11 @@ local function parseItems(xml, origin)
         local body = entry:match("<content[^>]*>(.-)</content>")
         local summary = ""
         if body then
-            summary = unescape(body:gsub("<[^>]->[%s]*", " "):gsub("%s+", " "):gsub("^%s+", ""))
+            summary = body:gsub("<br%s*/?>", "\n")
+            summary = unescape(summary:gsub("<[^>]->", " "))
+            summary = summary:gsub("[ \t]+", " ")
+                :gsub(" *\n *", "\n"):gsub("\n+", "\n")
+                :gsub("^%s+", ""):gsub("%s+$", "")
         end
         local image = entry:match('href="([^"]+)"%s*rel="http://opds%-spec%.org/image/thumbnail"')
             or entry:match('href="([^"]+)"%s*rel="http://opds%-spec%.org/image"')
@@ -729,6 +733,23 @@ function Shelf:renderShelf()
     }
 end
 
+-- Calibre-Web puts metadata in the same block as the description, one <br/> per
+-- line: "TAGS: ..." then the prose. Split them so the sheet can show the labels
+-- small and the description as the body.
+local function splitSummary(summary)
+    local meta, body = {}, {}
+    for line in (tostring(summary) .. "\n"):gmatch("(.-)\n") do
+        if not line:match("%S") then
+            -- skip blanks
+        elseif line:match("^%u[%u%s]-:") then
+            if not line:match("^RATING") then meta[#meta + 1] = line end
+        else
+            body[#body + 1] = line
+        end
+    end
+    return meta, table.concat(body, "\n")
+end
+
 -- Book sheet: cover on the left, blurb on the right, actions along the bottom.
 -- The blurb pane takes the height its text needs, so a one line description and
 -- a ten paragraph one both fit without a page of empty space.
@@ -776,7 +797,13 @@ function Shelf:showDetail(item)
         }
     end
 
-    local blurb = item.summary or ""
+    local meta, blurb = splitSummary(item.summary or "")
+    for _, line in ipairs(meta) do
+        right[#right + 1] = VerticalSpan:new{ width = 2 }
+        right[#right + 1] = TextWidget:new{
+            text = line, face = Font:getFace("cfont", 9), max_width = right_w,
+        }
+    end
     if blurb == "" then blurb = _("No description in the catalogue.") end
     local per_line = math.max(18, math.floor(right_w / 6.1))
     local wanted = math.ceil(#blurb / per_line) * 17 + 18

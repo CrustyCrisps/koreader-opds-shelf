@@ -64,10 +64,11 @@ a layout problem is much harder to act on than a picture.
 - **Shelf pages**: tap a shelf name to see all of it, twelve covers a page.
 - **Search** happens on the page. The keyboard appears over the shelf, results
   replace the rows, Back returns you to browsing.
-- **Book sheet**: tap a cover for a popup with the artwork on the left, the
-  title, author, publisher and whole description on the right in a scrolling
-  pane, and Close and Download on one row. The pane sizes itself to the text, so
-  a one line blurb and a ten paragraph one both look right.
+- **Book sheet**: tap a cover for a popup with the artwork on the left and the
+  title, author, publisher, tags and whole description on the right, in a pane
+  that sizes itself to the text, so a one line blurb and a ten paragraph one
+  both look right. Close and Download share a row underneath. Calibre-Web packs
+  its tags and blurb into one block; they are split back onto separate lines.
 - **Download** writes the EPUB into your KOReader library folder and offers to
   open it straight away.
 - **LAN first**: it looks for your Calibre-Web on the local network and falls
