@@ -754,30 +754,15 @@ end
 -- The blurb pane takes the height its text needs, so a one line description and
 -- a ten paragraph one both fit without a page of empty space.
 function Shelf:showDetail(item)
+    log("detail: open " .. tostring(item and item.title))
     local holder
     local w, h = self.dimen.w, self.dimen.h
     local panel_w = math.min(560, w - 24)
     local inner_w = panel_w - 26
     local cover_w = math.min(140, math.floor(inner_w * 0.33))
-    local cover_h = math.floor(cover_w * 1.45)
     local gap = 12
     local right_w = inner_w - cover_w - gap
-
-    local left = VerticalGroup:new{ align = "center" }
-    local path = ((item.image or "") ~= "") and coverPath(item.image) or nil
-    if path and usableCover(path) then
-        left[#left + 1] = ImageWidget:new{
-            file = path, width = cover_w, height = cover_h,
-        }
-    else
-        left[#left + 1] = FrameContainer:new{
-            width = cover_w, height = cover_h,
-            dimen = Geom:new{ w = cover_w, h = cover_h },
-            margin = 0, padding = 0, bordersize = 1,
-            background = Blitbuffer.COLOR_WHITE,
-            TextWidget:new{ text = "", face = Font:getFace("cfont", 9) },
-        }
-    end
+    local room = math.max(90, h - 240)
 
     local right = VerticalGroup:new{ align = "left" }
     right[#right + 1] = TextWidget:new{
@@ -805,27 +790,68 @@ function Shelf:showDetail(item)
         }
     end
     if blurb == "" then blurb = _("No description in the catalogue.") end
-    local per_line = math.max(18, math.floor(right_w / 6.1))
-    local wanted = math.ceil(#blurb / per_line) * 17 + 18
-    local room = math.max(90, h - 240)
-    local blurb_h = math.min(room, math.max(90, wanted))
-
     right[#right + 1] = VerticalSpan:new{ width = 6 }
-    local scrolled = false
+
+    -- Draw the description at its measured height when it fits, and in a
+    -- scrolling pane the size of the room available when it does not.
+    local measured, wanted
     pcall(function()
-        local ScrollTextWidget = require("ui/widget/scrolltextwidget")
-        right[#right + 1] = ScrollTextWidget:new{
-            text = blurb,
-            face = Font:getFace("cfont", 11),
-            width = right_w,
-            height = blurb_h,
-            dialog = self,
+        local TextBoxWidget = require("ui/widget/textboxwidget")
+        local box = TextBoxWidget:new{
+            text = blurb, face = Font:getFace("cfont", 11), width = right_w,
         }
-        scrolled = true
+        local sz = box:getSize()
+        if sz and sz.h and sz.h > 0 then measured, wanted = box, sz.h end
     end)
-    if not scrolled then
-        right[#right + 1] = TextWidget:new{
-            text = blurb:sub(1, 600), face = Font:getFace("cfont", 11), max_width = right_w,
+
+    if measured and wanted <= room then
+        right[#right + 1] = measured
+    else
+        local per_line = math.max(18, math.floor(right_w / 6.1))
+        local blurb_h = math.min(room, math.max(60, wanted or (math.ceil(#blurb / per_line) * 17 + 18)))
+        local scrolled = false
+        pcall(function()
+            local ScrollTextWidget = require("ui/widget/scrolltextwidget")
+            right[#right + 1] = ScrollTextWidget:new{
+                text = blurb,
+                face = Font:getFace("cfont", 11),
+                width = right_w,
+                height = blurb_h,
+                dialog = self,
+            }
+            scrolled = true
+        end)
+        if not scrolled then
+            right[#right + 1] = TextWidget:new{
+                text = blurb:sub(1, 600), face = Font:getFace("cfont", 11),
+                max_width = right_w,
+            }
+        end
+    end
+
+    -- The cover is capped to the height of the text column, so a short blurb
+    -- does not leave a hole beside a tall cover
+    local aspect_h = math.floor(cover_w * 1.45)
+    local right_h = aspect_h
+    pcall(function()
+        local sz = right:getSize()
+        if sz and sz.h and sz.h > 0 then right_h = sz.h end
+    end)
+    local cover_h = math.max(90, math.min(aspect_h, right_h))
+
+    local left = VerticalGroup:new{ align = "center" }
+    local path = ((item.image or "") ~= "") and coverPath(item.image) or nil
+    if path and usableCover(path) then
+        left[#left + 1] = ImageWidget:new{
+            file = path, width = cover_w, height = cover_h,
+        }
+    else
+        left[#left + 1] = FrameContainer:new{
+            width = cover_w, height = cover_h,
+            dimen = Geom:new{ w = cover_w, h = cover_h },
+            margin = 0, padding = 0, bordersize = 1,
+            background = Blitbuffer.COLOR_WHITE,
+            TextWidget:new{ text = "", face = Font:getFace("cfont", 9) },
         }
     end
 
@@ -861,6 +887,7 @@ function Shelf:showDetail(item)
         },
     }
     UIManager:show(holder)
+    log("detail: shown")
 end
 
 function Shelf:render()
