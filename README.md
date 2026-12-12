@@ -87,28 +87,22 @@ a layout problem is much harder to act on than a picture.
 
 ## Running it on a Kindle
 
-This is a KOReader plugin, so KOReader has to exist first, and on a Kindle that
-means the device must be jailbroken. None of this is Amazon-approved.
+**Prerequisites:** a jailbroken Kindle with KOReader already installed. Jailbreaking
+is out of scope here: it depends on your model and firmware and the steps change
+often, so start at [kindlemodding.org](https://kindlemodding.org/) or the
+[MobileRead forum](https://www.mobileread.com/forums/forumdisplay.php?f=150).
+KOReader's own
+[Kindle install guide](https://github.com/koreader/koreader/wiki/Installation-on-Kindle-devices)
+covers getting `/mnt/us/koreader/` onto the device. None of this is
+Amazon-approved.
 
-1. **Jailbreak the Kindle.** Follow the current guide for your model and
-   firmware at [kindlemodding.org](https://kindlemodding.org/) or the
-   [MobileRead forum](https://www.mobileread.com/forums/forumdisplay.php?f=150).
-   On recent firmware the usual route is a jailbreak plus a hotfix, then
-   blocking over-the-air updates. Read the current instructions rather than a
-   blog post, because the steps change with firmware.
-2. **Install KUAL** (Kindle Unified Application Launcher) as part of that
-   process. It is how you start KOReader.
-3. **Install KOReader** by copying its `koreader/` folder to the Kindle's USB
-   storage so that `/mnt/us/koreader/` exists on the device. The
-   [KOReader Kindle guide](https://github.com/koreader/koreader/wiki/Installation-on-Kindle-devices)
-   covers the details.
-4. **Copy the plugin** in at `koreader/plugins/opds-shelf.koplugin/`, with
+1. **Copy the plugin** into `koreader/plugins/opds-shelf.koplugin/`, with
    `main.lua` and `shelf.lua` directly inside it. Over USB that is the
    `koreader` folder you see when you plug the Kindle in; over SSH it is
    `/mnt/us/koreader/plugins/`.
-5. **Restart KOReader.** Not just close the book: exit and start it again from
+2. **Restart KOReader.** Not just close the book: exit and start it again from
    KUAL. Plugins are only scanned at startup.
-6. **Bind an action.** Either *Tools > Dispatcher* and bind the **Get books**
+3. **Bind an action.** Either *Tools > Dispatcher* and bind the **Get books**
    action to a gesture or the menu, or, if SimpleUI is installed, put the
    "Get books" Quick Action on a home screen or Custom Screen.
 

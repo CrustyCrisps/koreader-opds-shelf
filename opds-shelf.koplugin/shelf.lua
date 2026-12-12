@@ -680,8 +680,6 @@ function Shelf:renderShelf()
         content[#content + 1] = pager
     end
 
-        tostring(ok_sz and sz and sz.h), self.dimen.h - MARGIN * 2, cover_h))
-
     self[1] = FrameContainer:new{
         margin = 0, padding = MARGIN, bordersize = 0,
         background = Blitbuffer.COLOR_WHITE,
