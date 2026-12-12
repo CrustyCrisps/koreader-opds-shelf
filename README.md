@@ -4,11 +4,9 @@ An OPDS cover shelf for KOReader on a Kindle: your Calibre-Web library as rows o
 covers instead of a list.
 
 KOReader's OPDS browser is a list. This replaces it with something that looks
-like a bookshop: rows of covers, labelled shelves, a search bar, and a detail
-sheet with a Download button. Everything is cached on the device, so it opens
+like a bookshop: rows of covers, labelled shelves, a search bar, and a book page
+with a Download button. Everything is cached on the device, so it opens
 instantly and still shows your books with the Wi-Fi off.
-
-![The shelf screen](docs/shelf.png)
 
 ## Read this first
 
@@ -30,32 +28,24 @@ it uses it daily, and that is the whole of the warranty.
 
 ## What it looks like
 
-The shelf, with three labelled rows and an action on each header:
+| | |
+|:---:|:---:|
+| <img src="docs/shelf.png" width="270"> | <img src="docs/shelf-page.png" width="270"> |
+| Three labelled shelves, an action on each header | A shelf on its own page, paged |
 
-![Three shelves of covers](docs/shelf.png)
+| | |
+|:---:|:---:|
+| <img src="docs/search.png" width="270"> | <img src="docs/detail.png" width="270"> |
+| Search, rendered in place rather than in the OPDS browser | The book page, with the blurb in a scrolling pane |
 
-A shelf opened on its own page, twelve covers at a time with paging:
+<img src="docs/saved.png" width="270">
 
-![One shelf, paged](docs/shelf-page.png)
-
-Search results, rendered in place rather than kicking you out to the OPDS
-browser:
-
-![Search results](docs/search.png)
-
-The book sheet, with the artwork, publisher, the start of the blurb, and the
-Download and Close actions:
-
-![Book detail sheet](docs/detail.png)
-
-After a download, you get told where it went and offered the chance to open it:
-
-![Saved confirmation](docs/saved.png)
+After a download, you get told where it went and offered the chance to open it.
 
 ## Contributions welcome
 
-Pull requests are actively encouraged, especially from anyone who knows
-KOReader plugins properly, because the author does not. Particularly wanted:
+Pull requests are welcome. If you know KOReader plugins better than this code
+does, the improvements would be very much appreciated. Particularly wanted:
 
 - Making the layout scale to other screen sizes instead of assuming 600x800
 - Anything from the "Limitations" list below
@@ -74,8 +64,8 @@ a layout problem is much harder to act on than a picture.
 - **Shelf pages**: tap a shelf name to see all of it, twelve covers a page.
 - **Search** happens on the page. The keyboard appears over the shelf, results
   replace the rows, Back returns you to browsing.
-- **Detail sheet**: tap a cover for the artwork, title, author, publisher and
-  the start of the description, with Download and Close.
+- **Book page**: tap a cover for a full page with the artwork, title, author,
+  publisher and the whole description in a scrolling pane, plus Download.
 - **Download** writes the EPUB into your KOReader library folder and offers to
   open it straight away.
 - **LAN first**: it looks for your Calibre-Web on the local network and falls
