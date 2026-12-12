@@ -58,9 +58,50 @@ local function ensureDir(path)
     if not lfs.attributes(path) then os.execute("mkdir -p " .. path) end
 end
 
+-- UTF-8 encoder for numeric entities above ASCII, e.g. &#8212;
+local function utf8_char(cp)
+    if cp < 0x80 then return string.char(cp) end
+    if cp < 0x800 then
+        return string.char(0xC0 + math.floor(cp / 0x40), 0x80 + cp % 0x40)
+    end
+    if cp < 0x10000 then
+        return string.char(0xE0 + math.floor(cp / 0x1000),
+            0x80 + math.floor(cp / 0x40) % 0x40, 0x80 + cp % 0x40)
+    end
+    return string.char(0xF0 + math.floor(cp / 0x40000),
+        0x80 + math.floor(cp / 0x1000) % 0x40,
+        0x80 + math.floor(cp / 0x40) % 0x40, 0x80 + cp % 0x40)
+end
+
+local NAMED = {
+    nbsp = " ", mdash = "\226\128\148", ndash = "\226\128\147",
+    hellip = "\226\128\166", lsquo = "\226\128\152", rsquo = "\226\128\153",
+    ldquo = "\226\128\156", rdquo = "\226\128\157", deg = "\194\176",
+    pound = "\194\163", euro = "\226\130\172", copy = "\194\169",
+}
+
+local function unescape_once(s)
+    s = s:gsub("&#(%d+);", function(n) return utf8_char(tonumber(n) or 63) end)
+    s = s:gsub("&#[xX](%x+);", function(h) return utf8_char(tonumber(h, 16) or 63) end)
+    s = s:gsub("&(%a+);", function(name)
+        if NAMED[name] then return NAMED[name] end
+        if name == "lt" then return "<" end
+        if name == "gt" then return ">" end
+        if name == "quot" then return '"' end
+        if name == "apos" then return "'" end
+        if name == "amp" then return "&" end
+        return nil
+    end)
+    return s
+end
+
+-- Calibre-Web double-escapes some fields, so decode until it stops changing
 local function unescape(s)
-    s = s:gsub("&lt;", "<"):gsub("&gt;", ">"):gsub("&quot;", '"')
-         :gsub("&#39;", "'"):gsub("&apos;", "'"):gsub("&amp;", "&")
+    for _ = 1, 3 do
+        local before = s
+        s = unescape_once(s)
+        if s == before then break end
+    end
     return s
 end
 
@@ -743,11 +784,14 @@ function Shelf:renderDetail()
         }
     end
 
-    -- whatever height is left goes to the blurb
+    -- the blurb gets the height it needs, up to whatever is left on the page
     local used = 12 + 32 + 8 + (path and cover_h or 0) + 10 + 60 + 20 + 18 + 50
-    local blurb_h = math.max(120, h - used - MARGIN * 2)
+    local max_blurb = math.max(120, h - used - MARGIN * 2)
     local blurb = item.summary or ""
     if blurb == "" then blurb = _("No description in the catalogue.") end
+    local per_line = math.max(20, math.floor(inner / 6.1))
+    local wanted = math.ceil(#blurb / per_line) * 17 + 20
+    local blurb_h = math.min(max_blurb, math.max(120, wanted))
     content[#content + 1] = VerticalSpan:new{ width = 10 }
 
     local scrolled = false
