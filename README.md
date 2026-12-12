@@ -4,7 +4,7 @@ An OPDS cover shelf for KOReader on a Kindle: your Calibre-Web library as rows o
 covers instead of a list.
 
 KOReader's OPDS browser is a list. This replaces it with something that looks
-like a bookshop: rows of covers, labelled shelves, a search bar, and a book page
+like a bookshop: rows of covers, labelled shelves, a search bar, and a book sheet
 with a Download button. Everything is cached on the device, so it opens
 instantly and still shows your books with the Wi-Fi off.
 
@@ -36,7 +36,7 @@ it uses it daily, and that is the whole of the warranty.
 | | |
 |:---:|:---:|
 | <img src="docs/search.png" width="270"> | <img src="docs/detail.png" width="270"> |
-| Search, rendered in place rather than in the OPDS browser | The book page, with the blurb in a scrolling pane |
+| Search, rendered in place rather than in the OPDS browser | The book sheet: cover left, blurb right, actions along the bottom |
 
 <img src="docs/saved.png" width="270">
 
@@ -64,8 +64,10 @@ a layout problem is much harder to act on than a picture.
 - **Shelf pages**: tap a shelf name to see all of it, twelve covers a page.
 - **Search** happens on the page. The keyboard appears over the shelf, results
   replace the rows, Back returns you to browsing.
-- **Book page**: tap a cover for a full page with the artwork, title, author,
-  publisher and the whole description in a scrolling pane, plus Download.
+- **Book sheet**: tap a cover for a popup with the artwork on the left, the
+  title, author, publisher and whole description on the right in a scrolling
+  pane, and Close and Download on one row. The pane sizes itself to the text, so
+  a one line blurb and a ten paragraph one both look right.
 - **Download** writes the EPUB into your KOReader library folder and offers to
   open it straight away.
 - **LAN first**: it looks for your Calibre-Web on the local network and falls

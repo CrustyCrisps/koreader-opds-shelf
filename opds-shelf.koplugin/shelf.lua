@@ -729,104 +729,116 @@ function Shelf:renderShelf()
     }
 end
 
--- Book page: full screen, with the blurb in a scrolling pane.
+-- Book sheet: cover on the left, blurb on the right, actions along the bottom.
+-- The blurb pane takes the height its text needs, so a one line description and
+-- a ten paragraph one both fit without a page of empty space.
 function Shelf:showDetail(item)
-    self.detail_item = item
-    self.mode = "detail"
-    self:redraw()
-end
-
-function Shelf:renderDetail()
-    local item = self.detail_item or {}
+    local holder
     local w, h = self.dimen.w, self.dimen.h
-    local inner = w - MARGIN * 2
-    local content = VerticalGroup:new{ align = "center" }
-
-    local back_row = FrameContainer:new{
-        margin = 0, padding = 0, bordersize = 0, width = inner,
-        HorizontalGroup:new{
-            align = "center",
-            pill(_("Back"), function()
-                self.mode = "browse"
-                self.detail_item = nil
-                self:redraw()
-            end),
-        },
-    }
-    content[#content + 1] = VerticalSpan:new{ width = 12 }
-    content[#content + 1] = back_row
-
-    local cover_w = math.min(150, math.floor(w * 0.28))
+    local panel_w = math.min(560, w - 24)
+    local inner_w = panel_w - 26
+    local cover_w = math.min(140, math.floor(inner_w * 0.33))
     local cover_h = math.floor(cover_w * 1.45)
+    local gap = 12
+    local right_w = inner_w - cover_w - gap
+
+    local left = VerticalGroup:new{ align = "center" }
     local path = ((item.image or "") ~= "") and coverPath(item.image) or nil
     if path and usableCover(path) then
-        content[#content + 1] = VerticalSpan:new{ width = 8 }
-        content[#content + 1] = ImageWidget:new{
+        left[#left + 1] = ImageWidget:new{
             file = path, width = cover_w, height = cover_h,
+        }
+    else
+        left[#left + 1] = FrameContainer:new{
+            width = cover_w, height = cover_h,
+            dimen = Geom:new{ w = cover_w, h = cover_h },
+            margin = 0, padding = 0, bordersize = 1,
+            background = Blitbuffer.COLOR_WHITE,
+            TextWidget:new{ text = "", face = Font:getFace("cfont", 9) },
         }
     end
 
-    content[#content + 1] = VerticalSpan:new{ width = 10 }
-    content[#content + 1] = TextWidget:new{
-        text = item.title or "", face = Font:getFace("cfont", 16), bold = true,
-        max_width = inner,
+    local right = VerticalGroup:new{ align = "left" }
+    right[#right + 1] = TextWidget:new{
+        text = item.title or "", face = Font:getFace("cfont", 15), bold = true,
+        max_width = right_w,
     }
     if (item.author or "") ~= "" then
-        content[#content + 1] = VerticalSpan:new{ width = 4 }
-        content[#content + 1] = TextWidget:new{
-            text = item.author, face = Font:getFace("cfont", 13), max_width = inner,
+        right[#right + 1] = VerticalSpan:new{ width = 3 }
+        right[#right + 1] = TextWidget:new{
+            text = item.author, face = Font:getFace("cfont", 12), max_width = right_w,
         }
     end
     if (item.publisher or "") ~= "" then
-        content[#content + 1] = VerticalSpan:new{ width = 2 }
-        content[#content + 1] = TextWidget:new{
-            text = item.publisher, face = Font:getFace("cfont", 11), max_width = inner,
+        right[#right + 1] = VerticalSpan:new{ width = 2 }
+        right[#right + 1] = TextWidget:new{
+            text = item.publisher, face = Font:getFace("cfont", 10), max_width = right_w,
         }
     end
 
-    -- the blurb gets the height it needs, up to whatever is left on the page
-    local used = 12 + 32 + 8 + (path and cover_h or 0) + 10 + 60 + 20 + 18 + 50
-    local max_blurb = math.max(120, h - used - MARGIN * 2)
     local blurb = item.summary or ""
     if blurb == "" then blurb = _("No description in the catalogue.") end
-    local per_line = math.max(20, math.floor(inner / 6.1))
-    local wanted = math.ceil(#blurb / per_line) * 17 + 20
-    local blurb_h = math.min(max_blurb, math.max(120, wanted))
-    content[#content + 1] = VerticalSpan:new{ width = 10 }
+    local per_line = math.max(18, math.floor(right_w / 6.1))
+    local wanted = math.ceil(#blurb / per_line) * 17 + 18
+    local room = math.max(90, h - 240)
+    local blurb_h = math.min(room, math.max(90, wanted))
 
+    right[#right + 1] = VerticalSpan:new{ width = 6 }
     local scrolled = false
     pcall(function()
         local ScrollTextWidget = require("ui/widget/scrolltextwidget")
-        content[#content + 1] = ScrollTextWidget:new{
+        right[#right + 1] = ScrollTextWidget:new{
             text = blurb,
-            face = Font:getFace("cfont", 12),
-            width = inner,
+            face = Font:getFace("cfont", 11),
+            width = right_w,
             height = blurb_h,
             dialog = self,
         }
         scrolled = true
     end)
     if not scrolled then
-        content[#content + 1] = TextWidget:new{
-            text = blurb:sub(1, 900), face = Font:getFace("cfont", 12), max_width = inner,
+        right[#right + 1] = TextWidget:new{
+            text = blurb:sub(1, 600), face = Font:getFace("cfont", 11), max_width = right_w,
         }
     end
 
-    content[#content + 1] = VerticalSpan:new{ width = 10 }
-    content[#content + 1] = pill(_("Download"), function() self:getBook(item) end)
-
-    self[1] = FrameContainer:new{
-        margin = 0, padding = MARGIN, bordersize = 0,
-        background = Blitbuffer.COLOR_WHITE,
-        width = w, height = h,
-        content,
+    local body = HorizontalGroup:new{
+        align = "top",
+        left,
+        HorizontalSpan:new{ width = gap },
+        right,
     }
+
+    local actions = HorizontalGroup:new{
+        align = "center",
+        pill(_("Close"), function() UIManager:close(holder) end),
+        HorizontalSpan:new{ width = 14 },
+        pill(_("Download"), function()
+            UIManager:close(holder)
+            self:getBook(item)
+        end),
+    }
+
+    holder = CenterContainer:new{
+        dimen = Geom:new{ w = w, h = h },
+        FrameContainer:new{
+            margin = 0, padding = 12, bordersize = 2, radius = 8,
+            background = Blitbuffer.COLOR_WHITE,
+            width = panel_w,
+            VerticalGroup:new{
+                align = "center",
+                body,
+                VerticalSpan:new{ width = 10 },
+                actions,
+            },
+        },
+    }
+    UIManager:show(holder)
 end
 
 function Shelf:render()
     if self.mode == "search" then return self:renderSearch() end
     if self.mode == "shelf" then return self:renderShelf() end
-    if self.mode == "detail" then return self:renderDetail() end
     local rows = self:rowsFromCache()
     local w = self.dimen.w
     local cell_w = math.floor((w - MARGIN * 2 - GAP * (COLS - 1)) / COLS)
@@ -917,7 +929,7 @@ function Shelf:fetchFeedItems(url)
 end
 
 function Shelf:backgroundWork()
-    if self.mode == "search" or self.mode == "shelf" or self.mode == "detail" then
+    if self.mode == "search" or self.mode == "shelf" then
         self:queueCovers()
         return
     end
