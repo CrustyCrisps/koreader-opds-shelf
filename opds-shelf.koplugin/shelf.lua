@@ -754,7 +754,6 @@ end
 -- The blurb pane takes the height its text needs, so a one line description and
 -- a ten paragraph one both fit without a page of empty space.
 function Shelf:showDetail(item)
-    log("detail: open " .. tostring(item and item.title))
     local holder
     local w, h = self.dimen.w, self.dimen.h
     local panel_w = math.min(560, w - 24)
@@ -887,7 +886,6 @@ function Shelf:showDetail(item)
         },
     }
     UIManager:show(holder)
-    log("detail: shown")
 end
 
 function Shelf:render()
